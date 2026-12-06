@@ -3,7 +3,7 @@ import random
 import unittest
 
 from abb import ABB
-from jogador import Jogador, calcular_elo
+from jogador import LIMITE_SUPERIOR, Jogador, calcular_elo
 from ranking import Ranking
 
 
@@ -132,7 +132,7 @@ class TestConsultas(unittest.TestCase):
     def test_intervalo(self):
         self.assertEqual([x.pontuacao for x in self.arv.intervalo(30, 60)], [30, 40, 50, 60])
         self.assertEqual(self.arv.intervalo(81, 99), [])
-        self.assertEqual(len(self.arv.intervalo(0, 10**9)), 7)
+        self.assertEqual(len(self.arv.intervalo(0, LIMITE_SUPERIOR)), 7)
 
     def test_intervalo_com_empates_na_borda(self):
         arv = ABB()
@@ -170,42 +170,40 @@ class TestConsultas(unittest.TestCase):
 
 
 class TestRanking(unittest.TestCase):
-    def montar(self, usar_hash):
-        r = Ranking(usar_hash=usar_hash)
+    def montar(self):
+        r = Ranking()
         for nick, p in (("ana", 500), ("bia", 900), ("caio", 1500), ("duda", 3200)):
             r.cadastrar(nick, p)
         return r
 
     def test_atualizar_reposiciona_na_arvore(self):
-        for usar_hash in (True, False):
-            r = self.montar(usar_hash)
-            r.atualizar_pontuacao("ana", 2000)
-            self.assertEqual([x.nickname for x in r.top_n(4)], ["duda", "ana", "caio", "bia"])
-            self.assertTrue(invariante_ok(r.arvore))
-            self.assertEqual(r.buscar("ana").pontuacao, 2000)
+        r = self.montar()
+        r.atualizar_pontuacao("ana", 2000)
+        self.assertEqual([x.nickname for x in r.top_n(4)], ["duda", "ana", "caio", "bia"])
+        self.assertTrue(invariante_ok(r.arvore))
+        self.assertEqual(r.buscar("ana").pontuacao, 2000)
 
     def test_simular_partida(self):
-        r = self.montar(True)
+        r = self.montar()
         r.simular_partida("ana", "bia")
         self.assertEqual(r.buscar("ana").pontuacao, 525)
         self.assertEqual(r.buscar("bia").pontuacao, 875)
         self.assertEqual((r.buscar("ana").vitorias, r.buscar("bia").derrotas), (1, 1))
 
     def test_pontuacao_nunca_negativa(self):
-        r = self.montar(True)
+        r = self.montar()
         r.simular_partida("duda", "ana", pontos=10_000)
         self.assertEqual(r.buscar("ana").pontuacao, 0)
 
     def test_banir_e_duplicado(self):
-        for usar_hash in (True, False):
-            r = self.montar(usar_hash)
-            self.assertFalse(r.cadastrar("ana", 10))
-            self.assertTrue(r.remover("ana"))
-            self.assertIsNone(r.buscar("ana"))
-            self.assertFalse(r.remover("ana"))
+        r = self.montar()
+        self.assertFalse(r.cadastrar("ana", 10))
+        self.assertTrue(r.remover("ana"))
+        self.assertIsNone(r.buscar("ana"))
+        self.assertFalse(r.remover("ana"))
 
     def test_matchmaking(self):
-        r = self.montar(True)
+        r = self.montar()
         # ana(500) está a 400 de bia(900); caio(1500) está a 600 -> ana é mais próxima
         self.assertEqual(r.oponente_proximo("bia").nickname, "ana")
         self.assertEqual(r.oponente_proximo("duda").nickname, "caio")
@@ -215,7 +213,7 @@ class TestRanking(unittest.TestCase):
         self.assertEqual(calcular_elo(1000), "Prata")
         self.assertEqual(calcular_elo(2999), "Ouro")
         self.assertEqual(calcular_elo(3000), "Diamante")
-        r = self.montar(True)
+        r = self.montar()
         self.assertEqual([x.nickname for x in r.liga("prata")], ["caio"])
 
 

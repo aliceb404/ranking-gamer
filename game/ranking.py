@@ -8,29 +8,23 @@ from jogador import Jogador, faixa_da_liga
 class Ranking:
     PONTOS_PARTIDA = 25
 
-    def __init__(self, usar_hash=True):
-        """usar_hash=True  -> índice auxiliar nickname -> pontuacao (busca O(1)
-                              para achar a chave, depois O(log n) na ABB).
-           usar_hash=False -> ABB pura: buscar por nickname percorre a árvore, O(n).
-        """
+    def __init__(self):
         self.arvore = ABB()
-        self.usar_hash = usar_hash
-        self._indice = {}  # nickname -> pontuacao atual
+        # Índice auxiliar (tabela hash do Python): nickname -> pontuação atual.
+        # A ABB é ordenada por pontuação, então sem ele achar um jogador pelo
+        # nome exigiria percorrer a árvore toda, O(n). Com ele: O(1) para achar
+        # a chave + O(h) para descer na ABB.
+        self._indice = {}
 
     def __len__(self):
         return len(self.arvore)
 
     # ---------------------------------------------------------- consultas
     def buscar(self, nickname):
-        if self.usar_hash:
-            pontuacao = self._indice.get(nickname)
-            if pontuacao is None:
-                return None
-            return self.arvore.buscar(pontuacao, nickname)
-        for jogador in self.arvore.em_ordem():  # O(n)
-            if jogador.nickname == nickname:
-                return jogador
-        return None
+        pontuacao = self._indice.get(nickname)
+        if pontuacao is None:
+            return None
+        return self.arvore.buscar(pontuacao, nickname)
 
     def top_n(self, n):
         return self.arvore.top_n(n)
@@ -77,8 +71,7 @@ class Ranking:
             return False
         jogador = Jogador(nickname, pontuacao, vitorias, derrotas)
         self.arvore.inserir(jogador)
-        if self.usar_hash:
-            self._indice[nickname] = pontuacao
+        self._indice[nickname] = pontuacao
         return True
 
     def remover(self, nickname):
@@ -101,8 +94,7 @@ class Ranking:
         self.arvore.remover(jogador.pontuacao, jogador.nickname)
         jogador.pontuacao = nova_pontuacao
         self.arvore.inserir(jogador)
-        if self.usar_hash:
-            self._indice[nickname] = nova_pontuacao
+        self._indice[nickname] = nova_pontuacao
         return jogador
 
     def simular_partida(self, vencedor, perdedor, pontos=PONTOS_PARTIDA):

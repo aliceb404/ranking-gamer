@@ -4,10 +4,9 @@ Execute: python main.py
 """
 import os
 
-from jogador import LIGAS, faixa_da_liga
+from jogador import LIGAS, LIMITE_SUPERIOR
 from ranking import Ranking
 
-USAR_HASH = True          # False = ABB pura (busca por nickname em O(n))
 ARQUIVO_CSV = "jogadores.csv"
 LIMITE_EXIBICAO = 20
 
@@ -83,7 +82,7 @@ def opcao_filtrar(r):
     print("  1) Por liga   2) Faixa personalizada")
     if ler_inteiro("  Escolha: ", 1) == 1:
         print("  Ligas:", ", ".join(
-            f"{n} ({a}+)" if b >= 10**6 else f"{n} ({a}-{b})" for n, a, b in LIGAS))
+            f"{n} ({a}+)" if b == LIMITE_SUPERIOR else f"{n} ({a}-{b})" for n, a, b in LIGAS))
         nome = ler_texto("  Liga: ")
         resultado = r.liga(nome)
         if resultado is None:
@@ -147,7 +146,7 @@ def opcao_buscar(r):
 def opcao_ligas(r):
     for nome, minimo, maximo in LIGAS:
         jogadores = r.faixa(minimo, maximo)
-        faixa = f"{minimo}+" if maximo >= 10**6 else f"{minimo}-{maximo}"
+        faixa = f"{minimo}+" if maximo == LIMITE_SUPERIOR else f"{minimo}-{maximo}"
         print(f"\n  {nome} ({faixa}): {len(jogadores)} jogador(es)")
         mostrar(jogadores[::-1], limite=3)
 
@@ -170,7 +169,7 @@ ACOES = {
 
 
 def main():
-    ranking = Ranking(usar_hash=USAR_HASH)
+    ranking = Ranking()
     caminho = os.path.join(os.path.dirname(os.path.abspath(__file__)), ARQUIVO_CSV)
     if os.path.exists(caminho):
         lidos, ignorados = ranking.carregar_csv(caminho)
