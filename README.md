@@ -1,6 +1,7 @@
-# Ranking de Jogadores — Árvore Binária de Busca
+# Ranking de Jogadores - Árvore Binária de Busca
 
-Projeto da disciplina de **Estruturas de Dados** (UFPA) — prof. Lídio Campos.
+Projeto da disciplina de **Estruturas de Dados II** (UFPA) 
+prof. Lídio Campos.
 
 **Discentes:** João Victor R. Lisboa · Alice Barros · João Emannuel Neves
 
@@ -82,4 +83,3 @@ Tkinter: `sudo apt install python3-tk`.
 - Slides da disciplina: Árvores Binárias de Busca e Busca Digital (prof. Lídio Campos).
 - CORMEN, T. H. et al. *Algoritmos: Teoria e Prática*. Tradução da 2. ed. Campus, 2016.
 - ZIVIANI, N. *Projeto de Algoritmos com Implementações em Pascal e C*. 4. ed. Pioneira Thomson Learning, 2009.
-- Documentação do Python: `tkinter`, `csv`, `unittest`.
